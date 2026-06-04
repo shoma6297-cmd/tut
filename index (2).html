@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Experience</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #060608;
+            font-family: 'Montserrat', sans-serif;
+            color: #e5e5e5;
+            perspective: 1000px; /* Для 3D эффектов */
+        }
+
+        /* Премиальное размытое свечение на фоне */
+        .ambient-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.03) 0%, rgba(0,0,0,0) 70%);
+            top: -10%;
+            right: -10%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Общие стили страниц */
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            transform: translateY(30px);
+            padding: 20px;
+            z-index: 1;
+        }
+
+        .page.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+            z-index: 2;
+        }
+
+        /* Высокобюджетная кнопка управления */
+        .next-btn {
+            margin-top: 40px;
+            padding: 16px 45px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #060608;
+            background: #d4af37;
+            border: 1px solid #d4af37;
+            border-radius: 2px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.15);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            z-index: 10;
+        }
+        .next-btn:hover {
+            background: transparent;
+            color: #d4af37;
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.25);
+            transform: translateY(-3px);
+        }
+        .next-btn:active { transform: translateY(-1px); }
+
+        /* --- СТРАНИЦА 1: 3D КАРТОЧКИ --- */
+        .cards-container {
+            display: flex;
+            gap: 30px;
+            max-width: 1100px;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+            z-index: 5;
+        }
+
+        .card-wrapper {
+            width: 280px;
+            height: 390px;
+            perspective: 1000px;
+        }
+
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .card-wrapper.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-front {
+            background: linear-gradient(145deg, #121216 0%, #0c0c0f 100%);
+        }
+
+        .card-back {
+            background: #0c0c0f;
+            transform: rotateY(180deg);
+            text-align: center;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            font-weight: 300;
+            border-color: rgba(212, 175, 55, 0.2);
+        }
+
+        .card-wrapper:hover .card-front {
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 45px rgba(212, 175, 55, 0.03);
+        }
+
+        .card-img {
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            margin-bottom: 35px;
+            background: #16161c;
+            border: 1px solid rgba(255,255,255,0.02);
+        }
+
+        /* Плавные синематик-анимации иконок */
+        .card-1 .card-img::after { content: '🦌'; animation: float 5s ease-in-out infinite; position: absolute; }
+        .card-2 .card-img::after { content: '💻'; animation: pulse 3s ease-in-out infinite; position: absolute; }
+        .card-3 .card-img::after { content: '👑'; animation: bounce 4s ease-in-out infinite; position: absolute; }
+
+        @keyframes float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+        @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.05); opacity: 1; } }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+        .card-front h3 { 
+            font-size: 1.15rem; 
+            margin-bottom: 14px; 
+            font-weight: 500; 
+            letter-spacing: 1px;
+        }
+        .card-1 h3 { color: #dfb375; } .card-2 h3 { color: #9bbcf2; } .card-3 h3 { color: #bc99d6; }
+        .card-front p { font-size: 0.85rem; color: #6c6c75; text-align: center; line-height: 1.6; font-weight: 300; }
+
+        /* --- СТРАНИЦА 2: ГОРЫ И ЗВЕЗДЫ --- */
+        #skyCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+
+        .mountains {
+            position: absolute;
+            bottom: 0; left: 0; width: 100%; height: 26vh;
+            background: linear-gradient(to top, #030305, #0a0a0f);
+            clip-path: polygon(0% 100%, 0% 75%, 15% 48%, 32% 74%, 52% 42%, 70% 69%, 85% 46%, 100% 70%, 100% 100%);
+            z-index: 2;
+        }
+
+        .story-container {
+            z-index: 3;
+            text-align: center;
+            max-width: 650px;
+            padding: 40px;
+            background: rgba(10, 10, 13, 0.5);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        /* Премиум-появление строк текста */
+        .story-line {
+            opacity: 0;
+            filter: blur(10px);
+            transform: translateY(15px);
+            transition: all 1s cubic-bezier(0.165, 0.84, 0.44, 1);
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #b0b0b8;
+            font-weight: 300;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+        .story-line.visible {
+            opacity: 1;
+            filter: blur(0);
+            transform: translateY(0);
+        }
+
+        /* --- СТРАНИЦА 3: КЛУБ И МОДАЛКИ --- */
+        #clubCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+
+        .club-content {
+            z-index: 3;
+            text-align: center;
+            background: rgba(10, 10, 13, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 60px 40px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            max-width: 460px;
+            width: 90%;
+        }
+
+        .club-content h2 { font-size: 1.4rem; margin-bottom: 40px; color: #ffffff; font-weight: 400; letter-spacing: 2px; }
+        .btn-group { display: flex; gap: 20px; justify-content: center; }
+
+        .answer-btn {
+            padding: 15px 0;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 140px;
+            background: transparent;
+        }
+        .btn-yes { background: #ffffff; color: #060608; border: none; }
+        .btn-yes:hover { background: #d4af37; transform: translateY(-2px); }
+        .btn-no { color: #ffffff; }
+        .btn-no:hover { background: rgba(255, 255, 255, 0.03); border-color: rgba(255,255,255,0.2); transform: translateY(-2px); }
+
+        /* КАСТОМНЫЕ МОДАЛЬНЫЕ ОКНА (Вместо alert) */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(4, 4, 6, 0.8);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        .modal.active { opacity: 1; pointer-events: auto; }
+
+        .modal-content {
+            background: #0e0e12;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            padding: 40px;
+            max-width: 400px;
+            width: 85%;
+            text-align: center;
+            border-radius: 4px;
+            transform: scale(0.9);
+            transition: transform 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .modal.active .modal-content { transform: scale(1); }
+        .modal-content p { font-size: 1rem; line-height: 1.6; color: #c8c8cf; font-weight: 300; margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow"></div>
+
+    <div class="page active" id="page1">
+        <div class="cards-container">
+            <div class="card-wrapper" onclick="this.classList.toggle('flipped')">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div class="card-img"></div>
+                        <h3>Нарик Олень</h3>
+                        <p>Легенда лесных массивов и непредсказуемых траекторий движения.</p>
+                    </div>
+                    <div class="card-back" style="color: #dfb375;">
+                        Вы встретили дикого Оленя! Он пробегал мимо, запутался в проводах интернета и случайно поднял тебе настроение! 🦌✨
+                    </div>
+                </div>
+            </div>
+            <div class="card-wrapper" onclick="this.classList.toggle('flipped')">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div class="card-img"></div>
+                        <h3>Умар IT</h3>
+                        <p>Код пишет быстрее, чем думает процессор. Взламывает тоску за две секунды.</p>
+                    </div>
+                    <div class="card-back" style="color: #9bbcf2;">
+                        Умар зашел в терминал, прописал команду удаления грусти и запустил скрипт бесконечной удачи на экзаменах! 💻🔥
+                    </div>
+                </div>
+            </div>
+            <div class="card-wrapper" onclick="this.classList.toggle('flipped')">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div class="card-img"></div>
+                        <h3>Кильта Легенда</h3>
+                        <p>О нем слагают мифы. Появляется там, где его ждут меньше всего.</p>
+                    </div>
+                    <div class="card-back" style="color: #bc99d6;">
+                        Великий Кильта оставляет свой след в истории. Его мудрость гласит: "Экзамены — это временно, а легенды — навсегда!" 👑🔮
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="next-btn" onclick="navigateTo(2)">Вперед к звездам</button>
+    </div>
+
+    <div class="page" id="page2">
+        <canvas id="skyCanvas"></canvas>
+        <div class="mountains"></div>
+        <div class="story-container">
+            <button class="next-btn" id="storyStartBtn" style="margin: 0; background: transparent; color: #d4af37; border-color: rgba(212,175,55,0.4);" onclick="startPremiumStory()">Открыть летопись</button>
+            <div id="storyBox" style="margin-top: 10px;"></div>
+        </div>
+        <button class="next-btn" id="toPage3Btn" style="display:none; position: absolute; bottom: 40px;" onclick="navigateTo(3)">Заглянуть в клуб</button>
+    </div>
+
+    <div class="page" id="page3">
+        <canvas id="clubCanvas"></canvas>
+        <div class="club-content">
+            <h2>Сегодня на компы идете?</h2>
+            <div class="btn-group">
+                <button class="answer-btn btn-yes" onclick="showModal('modalYes')">ДА</button>
+                <button class="answer-btn btn-no" onclick="showModal('modalNo')">НЕТ</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modalYes">
+        <div class="modal-content">
+            <p>Отлично. Стулья свободны, кресла настроены, админ уже ожидает команду. 🎧</p>
+            <button class="next-btn" style="margin:0; padding:12px 30px; font-size:0.75rem;" onclick="closeModal('modalYes')">Закрыть</button>
+        </div>
+    </div>
+
+    <div class="modal" id="modalNo">
+        <div class="modal-content">
+            <p>Как это нет? Нарик Олень, Умар и Кильта уже забронировали места на всю ночь. Отмена не принимается! 😤</p>
+            <button class="next-btn" style="margin:0; padding:12px 30px; font-size:0.75rem;" onclick="closeModal('modalNo')">Закрыть</button>
+        </div>
+    </div>
+
+    <script>
+        // НАВИГАЦИЯ
+        function navigateTo(pageNumber) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page${pageNumber}`).classList.add('active');
+
+            if (pageNumber === 2) { initPage2Animation(); }
+            if (pageNumber === 3) { initPage3Animation(); }
+        }
+
+        // КАРТИНКИ МОДАЛОК
+        function showModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        // --- СТРАНИЦА 2: ЛЕГЕНДАРНОЕ НЕБО ---
+        let skyCanvas, skyCtx, skyAnimationId;
+        function initPage2Animation() {
+            skyCanvas = document.getElementById('skyCanvas');
+            skyCtx = skyCanvas.getContext('2d');
+            skyCanvas.width = window.innerWidth;
+            skyCanvas.height = window.innerHeight;
+
+            const stars = [];
+            const shootingStars = [];
+
+            for(let i=0; i<90; i++) {
+                stars.push({ x: Math.random()*skyCanvas.width, y: Math.random()*skyCanvas.height*0.65, r: Math.random()*1.3, alpha: Math.random() });
+            }
+
+            function addShootingStar() {
+                if (Math.random() < 0.015) {
+                    shootingStars.push({
+                        x: Math.random() * skyCanvas.width * 0.7, y: -10,
+                        len: Math.random() * 70 + 50, speed: Math.random() * 5 + 4,
+                        opacity: 1
+                    });
+                }
+            }
+
+            function draw() {
+                skyCtx.fillStyle = '#060608';
+                skyCtx.fillRect(0,0,skyCanvas.width,skyCanvas.height);
+
+                stars.forEach(s => {
+                    s.alpha += (Math.random() - 0.5) * 0.02;
+                    if(s.alpha < 0) s.alpha = 0; if(s.alpha > 0.7) s.alpha = 0.7;
+                    skyCtx.fillStyle = `rgba(245, 240, 225, ${s.alpha})`;
+                    skyCtx.beginPath(); skyCtx.arc(s.x, s.y, s.r, 0, Math.PI*2); skyCtx.fill();
+                });
+
+                addShootingStar();
+                for(let i = shootingStars.length - 1; i >= 0; i--) {
+                    let p = shootingStars[i];
+                    p.x += p.speed; p.y += p.speed * 0.6; p.opacity -= 0.012;
+                    if(p.opacity <= 0) { shootingStars.splice(i,1); continue; }
+                    skyCtx.strokeStyle = `rgba(212, 175, 55, ${p.opacity * 0.35})`;
+                    skyCtx.lineWidth = 1.2;
+                    skyCtx.beginPath(); skyCtx.moveTo(p.x, p.y); skyCtx.lineTo(p.x - p.len, p.y - p.len * 0.6); skyCtx.stroke();
+                }
+
+                skyAnimationId = requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        // Высококлассная анимация проявления абзацев
+        function startPremiumStory() {
+            document.getElementById('storyStartBtn').style.display = 'none';
+            const lines = [
+                "В те далекие времена, когда Нарик Олень еще мирно щипал траву...",
+                "Великий Умар IT создал первую компьютерную сеть на базе неоновых лучей.",
+                "Кильта Легенда тогда лично благословил этот благородный союз.",
+                "Они осознали, что никакие экзамены не способны сломить истинный дух!",
+                "Расслабься, всё пройдет великолепно, ты со всем справишься.",
+                "Главное — улыбнись прямо сейчас."
+            ];
+            
+            const box = document.getElementById('storyBox');
+            box.innerHTML = '';
+
+            lines.forEach((text, i) => {
+                const div = document.createElement('div');
+                div.className = 'story-line';
+                div.innerText = text;
+                box.appendChild(div);
+
+                setTimeout(() => {
+                    div.classList.add('visible');
+                }, i * 1600); // Появление каждого абзаца раз в 1.6 секунды
+            });
+
+            setTimeout(() => {
+                const nextBtn = document.getElementById('toPage3Btn');
+                nextBtn.style.display = 'inline-block';
+                nextBtn.style.opacity = '0';
+                setTimeout(() => nextBtn.style.opacity = '1', 50);
+            }, lines.length * 1600);
+        }
+
+        // --- СТРАНИЦА 3: СИЛУЭТНЫЙ КЛУБ ---
+        let clubCanvas, clubCtx, clubAnimationId;
+        function initPage3Animation() {
+            cancelAnimationFrame(skyAnimationId);
+            clubCanvas = document.getElementById('clubCanvas');
+            clubCtx = clubCanvas.getContext('2d');
+            clubCanvas.width = window.innerWidth;
+            clubCanvas.height = window.innerHeight;
+
+            const humans = [];
+            for(let i=0; i<5; i++) {
+                humans.push({
+                    x: Math.random()*clubCanvas.width, y: clubCanvas.height * 0.76 + Math.random()*25,
+                    vx: (Math.random() - 0.5) * 1.5, color: 'rgba(255, 255, 255, 0.12)',
+                    bounce: Math.random() * Math.PI
+                });
+            }
+
+            function drawClub() {
+                clubCtx.fillStyle = '#060608';
+                clubCtx.fillRect(0, 0, clubCanvas.width, clubCanvas.height);
+
+                // Очертания столов
+                for(let i = 0; i < clubCanvas.width; i += 180) {
+                    clubCtx.strokeStyle = 'rgba(255, 255, 255, 0.015)';
+                    clubCtx.strokeRect(i + 40, clubCanvas.height*0.58, 90, 50);
+                }
+
+                // Элегантные минималистичные движения стикменов
+                humans.forEach(h => {
+                    h.x += h.vx;
+                    h.bounce += 0.04;
+                    if(h.x < 0 || h.x > clubCanvas.width) h.vx *= -1;
+
+                    let currentY = h.y + Math.sin(h.bounce) * 3;
+
+                    clubCtx.save();
+                    clubCtx.strokeStyle = h.color;
+                    clubCtx.lineWidth = 1.5;
+
+                    clubCtx.beginPath(); clubCtx.arc(h.x, currentY - 22, 5, 0, Math.PI*2); clubCtx.stroke();
+                    clubCtx.beginPath(); clubCtx.moveTo(h.x, currentY - 17); clubCtx.lineTo(h.x, currentY + 5); clubCtx.stroke();
+                    clubCtx.beginPath(); clubCtx.moveTo(h.x - 8, currentY - 10); clubCtx.lineTo(h.x + 8, currentY - 10); clubCtx.stroke();
+                    clubCtx.beginPath(); clubCtx.moveTo(h.x, currentY + 5); clubCtx.lineTo(h.x - 6, currentY + 20);
+                    clubCtx.moveTo(h.x, currentY + 5); clubCtx.lineTo(h.x + 6, currentY + 20); clubCtx.stroke();
+
+                    clubCtx.restore();
+                });
+
+                clubAnimationId = requestAnimationFrame(drawClub);
+            }
+            drawClub();
+        }
+
+        window.addEventListener('resize', () => {
+            if(skyCanvas) { skyCanvas.width = window.innerWidth; skyCanvas.height = window.innerHeight; }
+            if(clubCanvas) { clubCanvas.width = window.innerWidth; clubCanvas.height = window.innerHeight; }
+        });
+    </script>
+</body>
+</html>
